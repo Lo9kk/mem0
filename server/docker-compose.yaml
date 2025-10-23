@@ -24,6 +24,8 @@ services:
     environment:
       - PYTHONDONTWRITEBYTECODE=1  # Prevents Python from writing .pyc files
       - PYTHONUNBUFFERED=1  # Ensures Python output is sent straight to terminal
+    extra_hosts:
+      - host.docker.internal:host-gateway
 
   postgres:
       image: ankane/pgvector:v0.5.1

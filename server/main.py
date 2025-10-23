@@ -20,7 +20,7 @@ POSTGRES_PORT = os.environ.get("POSTGRES_PORT", "5432")
 POSTGRES_DB = os.environ.get("POSTGRES_DB", "postgres")
 POSTGRES_USER = os.environ.get("POSTGRES_USER", "postgres")
 POSTGRES_PASSWORD = os.environ.get("POSTGRES_PASSWORD", "postgres")
-POSTGRES_COLLECTION_NAME = os.environ.get("POSTGRES_COLLECTION_NAME", "memories")
+POSTGRES_COLLECTION_NAME = os.environ.get("POSTGRES_COLLECTION_NAME", "memories_1024")
 
 NEO4J_URI = os.environ.get("NEO4J_URI", "bolt://neo4j:7687")
 NEO4J_USERNAME = os.environ.get("NEO4J_USERNAME", "neo4j")
@@ -36,22 +36,21 @@ HISTORY_DB_PATH = os.environ.get("HISTORY_DB_PATH", "/app/history/history.db")
 DEFAULT_CONFIG = {
     "version": "v1.1",
     "vector_store": {
-        "provider": "pgvector",
+        "provider": "qdrant",
         "config": {
-            "host": POSTGRES_HOST,
-            "port": int(POSTGRES_PORT),
-            "dbname": POSTGRES_DB,
-            "user": POSTGRES_USER,
-            "password": POSTGRES_PASSWORD,
             "collection_name": POSTGRES_COLLECTION_NAME,
+            "embedding_model_dims": 1024,
+            "url": "http://host.docker.internal:6333"
         },
     },
     "graph_store": {
         "provider": "neo4j",
         "config": {"url": NEO4J_URI, "username": NEO4J_USERNAME, "password": NEO4J_PASSWORD},
     },
-    "llm": {"provider": "openai", "config": {"api_key": OPENAI_API_KEY, "temperature": 0.2, "model": "gpt-4.1-nano-2025-04-14"}},
-    "embedder": {"provider": "openai", "config": {"api_key": OPENAI_API_KEY, "model": "text-embedding-3-small"}},
+    "llm": {"provider": "ollama", "config": {"ollama_base_url": "http://host.docker.internal:11434", "temperature": 0.2, "model": "qwen3:1.7b"}},
+    "embedder": {"provider": "ollama", "config": {"ollama_base_url": "http://host.docker.internal:11434", "model": "bge-m3", "embedding_dims": 1024}},
+    "custom_fact_extraction_prompt": "你是信息抽取助手。请仅用中文输出 JSON：{\"facts\": [\"…\"]}。从输入中抽取最小粒度、可复用的事实短句；保留专有名词原文，不要翻译，不要扩写，不要解释。",
+    "custom_update_memory_prompt": "你是新增记忆助手。仅用中文 JSON 输出：{\"memory\": [{\"id\":\"<旧id或占位>\",\"event\":\"ADD\",\"text\":\"事实短句\"}]}\n规则：1) 保留中文原文，不要翻译。2)尽可能只ADD，不要UPDATE / DELETE 保留最多的数据，尽可能减少数据损失",
     "history_db_path": HISTORY_DB_PATH,
 }
 
